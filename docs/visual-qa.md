@@ -2,6 +2,7 @@
 
 Reviewed in Phase 2 on the Redmi `garnet` (HyperOS, 1220 x 2712, density 2.75), plus the
 Roborazzi goldens in `app/src/test/screenshots`.
+The December 2026 redesign pass is recorded at the end of this file.
 
 ## What was checked
 
@@ -43,7 +44,7 @@ Roborazzi goldens in `app/src/test/screenshots`.
 ## Known gaps, by phase
 
 - There is no mascot. Object illustrations are still placeholders until the Phase 9 art pass.
-- Home and feature numbers are demo values until the services feed counters in Phases 4 and 6.
+- The Phase 2 chart numbers were demo values; the December redesign removed the charts until reels and DNS counters exist.
 - Toggles hold local state only in this phase; persistence arrives with the ViewModels.
 - Bar and ring values animate from zero on first composition; reduced motion support lands in Phase 3.
 - Light theme only; the warm dark theme is a v1.1 item.
@@ -65,3 +66,32 @@ Comparison images land in `app/build/outputs/roborazzi` and are uploaded when CI
   app spends elevation, and it is what makes the surface read as tactile rather than flat.
 - The floating dock scrolls content underneath it. Content still ends above the dock when scrolled
   to the bottom, because the scaffold reserves the dock height.
+
+
+## UI redesign pass, 4 December 2026
+
+Reviewed on the Redmi Garnet after installing the play debug build, plus new Roborazzi goldens.
+
+- Screens: Home, Apps, Reels, Web, Settings, and the block overlay in both the always-blocked and quiet-hours states.
+- Goldens: paper panel, pill toggle, segmented pills, ink check, mini bar chart, dock, four tabs, and the overlay.
+- Reports: 97 unit tests green, lint 0 issues, ktlint clean, both flavors assemble.
+- Touch targets: 48 dp on toggles, checks, day chips, segments, dock cells, and buttons.
+- Contrast: the muted token moved from `#7A7A7A` to `#686868`, so 15 sp detail copy clears 4.5:1 on both desk and paper.
+
+### Findings and fixes
+
+| Finding | Fix |
+|---|---|
+| Four tab-tinted washes, pastel icon bubbles, soft shadows, and PT Serif fought the onboarding language. | One cool desk, flat paper panels with ink edges, and Inter across every tab. |
+| Toggle tracks were 32 dp tall, so the whole target was below 48 dp. | The track stays 32 dp, wrapped in a 48 dp toggleable area. |
+| An unchecked `InkCheck` had no accessible name; the label sat on the tick that only exists when checked. | The label lives on the checkbox, and the decorative tick is cleared from semantics. |
+| Segmented options and day chips were 40 dp tall. | Both are 48 dp, and a day chip announces the full day name instead of "Mo". |
+| Home, Reels, and Web showed invented weekly numbers. | Removed. App blocks are recorded locally; reels and DNS recording arrive with Phases 5 and 6. |
+| The onboarding muted caption failed 4.5:1 on the pale wash. | The shared muted token is now `#686868`. |
+| The launcher icon and window background were sage on warm cream. | Ink glyph on the cool desk, so launch and app match. |
+
+### Known gaps
+
+- Device checks ran at 1.0 and 1.3 font scale; TalkBack and reduced motion have not been re-run for the new screens.
+- Settings is verified on device but has no golden, because it needs an `AppContainer`.
+- The overlay is covered by a golden and was also launched in both states on device.

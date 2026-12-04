@@ -1,6 +1,8 @@
 package dev.reclaim.app.design.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -9,42 +11,34 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.reclaim.app.design.ReclaimColors
 import dev.reclaim.app.design.icons.ReclaimIcon
 
 /**
- * A quiet circular icon button. 48 dp, so it stays a valid touch target.
+ * A drawn paper circle with an ink edge. 48 dp, so it stays a valid target.
  */
 @Composable
 fun CircleIconButton(
-    icon: Int,
+    @DrawableRes icon: Int,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    container: Color = ReclaimColors.Surface,
-    tint: Color = ReclaimColors.Ink,
 ) {
     Box(
         modifier = modifier
             .size(48.dp)
-            .shadow(
-                elevation = 2.dp,
-                shape = CircleShape,
-                ambientColor = ReclaimColors.Shadow,
-                spotColor = ReclaimColors.Shadow,
-            ).clip(CircleShape)
-            .background(container)
+            .clip(CircleShape)
+            .background(ReclaimColors.Paper)
+            .border(1.2.dp, ReclaimColors.Ink, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         ReclaimIcon(
             icon = icon,
             contentDescription = contentDescription,
-            size = 20.dp,
-            tint = tint,
+            modifier = Modifier.size(18.dp),
+            tint = ReclaimColors.Ink,
         )
     }
 }

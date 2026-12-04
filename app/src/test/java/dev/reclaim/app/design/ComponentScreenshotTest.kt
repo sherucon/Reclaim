@@ -16,11 +16,14 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import dev.reclaim.app.design.components.DockItem
+import dev.reclaim.app.design.components.FloatingDock
+import dev.reclaim.app.design.components.InkCheck
 import dev.reclaim.app.design.components.MiniBarChart
+import dev.reclaim.app.design.components.PaperPanel
 import dev.reclaim.app.design.components.PillToggle
 import dev.reclaim.app.design.components.SegmentedPills
-import dev.reclaim.app.design.components.SoftCard
-import dev.reclaim.app.design.components.StatusRing
+import dev.reclaim.app.ui.nav.ReclaimDestination
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,8 +32,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Goldens for the five components that carry the visual identity. Record with
- * `./gradlew recordRoborazziPlayDebug`, verify with
+ * Goldens for the six components that carry the paper-and-ink identity. Record
+ * with `./gradlew recordRoborazziPlayDebug`, verify with
  * `./gradlew verifyRoborazziPlayDebug`.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -41,23 +44,18 @@ class ComponentScreenshotTest {
     val compose = createComposeRule()
 
     @Test
-    fun softCard() =
-        capture("soft_card") {
-            SoftCard {
+    fun paperPanel() =
+        capture("paper_panel") {
+            PaperPanel(modifier = Modifier.size(width = 320.dp, height = 160.dp)) {
                 Text(
                     text = "Protection",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = ReclaimColors.InkSecondary,
-                )
-                Text(
-                    text = "Almost there",
                     style = MaterialTheme.typography.titleLarge,
                     color = ReclaimColors.Ink,
                 )
                 Text(
-                    text = "One more switch and the whole day is covered.",
+                    text = "Two of three protections on.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = ReclaimColors.InkSecondary,
+                    color = ReclaimColors.Muted,
                 )
             }
         }
@@ -83,19 +81,23 @@ class ComponentScreenshotTest {
         }
 
     @Test
-    fun statusRing() =
-        capture("status_ring") {
-            StatusRing(progress = 2f / 3f, progressColor = ReclaimColors.Sage.Deep) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    fun inkCheck() =
+        capture("ink_check") {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    InkCheck(checked = true, size = 26.dp)
                     Text(
-                        text = "2 of 3",
-                        style = MaterialTheme.typography.titleMedium,
+                        text = " Social",
+                        style = MaterialTheme.typography.bodyLarge,
                         color = ReclaimColors.Ink,
                     )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    InkCheck(checked = false, size = 26.dp)
                     Text(
-                        text = "on",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = ReclaimColors.InkTertiary,
+                        text = " Gambling",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = ReclaimColors.Ink,
                     )
                 }
             }
@@ -110,6 +112,16 @@ class ComponentScreenshotTest {
             )
         }
 
+    @Test
+    fun floatingDock() =
+        capture("floating_dock") {
+            FloatingDock(
+                items = ReclaimDestination.entries.map { DockItem(icon = it.icon, label = it.label) },
+                selectedIndex = 1,
+                onSelect = {},
+            )
+        }
+
     private fun capture(
         name: String,
         content: @androidx.compose.runtime.Composable () -> Unit,
@@ -119,7 +131,7 @@ class ComponentScreenshotTest {
                 Box(
                     modifier = Modifier
                         .size(width = 360.dp, height = 200.dp)
-                        .background(ReclaimColors.Canvas)
+                        .background(ReclaimColors.Desk)
                         .padding(20.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {

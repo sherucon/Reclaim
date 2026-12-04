@@ -1,6 +1,7 @@
 package dev.reclaim.app.design.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -10,32 +11,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reclaim.app.design.ReclaimColors
 import dev.reclaim.app.domain.model.Platform
 
-data class Accent(
-    val soft: Color,
-    val deep: Color,
-)
-
-fun accentFor(platform: Platform): Accent =
-    when (platform) {
-        Platform.INSTAGRAM -> Accent(ReclaimColors.Peach.Soft, ReclaimColors.Peach.Deep)
-        Platform.YOUTUBE -> Accent(ReclaimColors.Blush.Soft, ReclaimColors.Blush.Deep)
-        Platform.TIKTOK -> Accent(ReclaimColors.Lilac.Soft, ReclaimColors.Lilac.Deep)
-        Platform.FACEBOOK -> Accent(ReclaimColors.Sky.Soft, ReclaimColors.Sky.Deep)
-        Platform.SNAPCHAT -> Accent(ReclaimColors.Butter.Soft, ReclaimColors.Butter.Deep)
-        Platform.LINKEDIN -> Accent(ReclaimColors.Sky.Soft, ReclaimColors.Sky.Deep)
-        Platform.REDDIT -> Accent(ReclaimColors.Peach.Soft, ReclaimColors.Peach.Deep)
-        Platform.X -> Accent(ReclaimColors.CanvasRaised, ReclaimColors.Ink)
-    }
-
 /**
- * The app's neutral mark for a platform: its initial in a pastel circle. The
- * onboarding picker uses the Font Awesome brand marks instead.
+ * The app's own mark for a platform: its initial on paper behind an ink edge.
+ * Official logos stay limited to the onboarding picker.
  */
 @Composable
 fun PlatformGlyph(
@@ -43,12 +27,12 @@ fun PlatformGlyph(
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
 ) {
-    val accent = accentFor(platform)
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(accent.soft),
+            .background(ReclaimColors.Paper)
+            .border(1.2.dp, ReclaimColors.Ink, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -58,7 +42,8 @@ fun PlatformGlyph(
             } else {
                 MaterialTheme.typography.labelLarge
             },
-            color = accent.deep,
+            color = ReclaimColors.Ink,
+            modifier = Modifier.clearAndSetSemantics {},
         )
     }
 }

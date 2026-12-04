@@ -47,7 +47,7 @@ private fun ReclaimRoot(container: AppContainer) {
     }
 
     when (val current = settings) {
-        null -> Box(modifier = Modifier.fillMaxSize().background(ReclaimColors.Canvas))
+        null -> Box(modifier = Modifier.fillMaxSize().background(ReclaimColors.Desk))
         else -> if (current.onboardingComplete) {
             ReclaimApp(container, current)
         } else {

@@ -10,12 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.reclaim.app.design.LocalSectionAccent
 import dev.reclaim.app.design.ReclaimColors
 
 /**
- * Two or three options in the shared segmented track. The raised pill slides
- * between choices and can be dragged, exactly like the tab bar.
+ * Options in the shared paper track. The indicator is ink, the selected label is
+ * paper, and the rest sit back in ink.
  */
 @Composable
 fun <T> SegmentedPills(
@@ -31,13 +30,12 @@ fun <T> SegmentedPills(
         count = options.size,
         selectedIndex = selectedIndex,
         onSelect = { index -> onSelect(options[index]) },
-        itemHeight = 38.dp,
+        itemHeight = 48.dp,
         modifier = modifier.fillMaxWidth(),
-        trackColor = ReclaimColors.Recess,
+        trackColor = ReclaimColors.Paper,
         itemContent = { index, isSelected ->
-            val accent = LocalSectionAccent.current
             val contentColor by animateColorAsState(
-                targetValue = if (isSelected) accent.deep else ReclaimColors.InkSecondary,
+                targetValue = if (isSelected) ReclaimColors.Paper else ReclaimColors.Ink,
                 animationSpec = tween(durationMillis = 160),
                 label = "segmentText",
             )

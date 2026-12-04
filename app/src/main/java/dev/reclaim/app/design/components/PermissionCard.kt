@@ -1,6 +1,8 @@
 package dev.reclaim.app.design.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,31 +19,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.reclaim.app.design.ReclaimColors
 import dev.reclaim.app.design.Space
 
 /**
- * A sensitive permission, its plain-language reason, its current state, and one
- * action. Never claim a service is on when it is off.
+ * A sensitive permission, its plain-language reason, its true system state, and
+ * one action.
  */
 @Composable
 fun PermissionCard(
     title: String,
     description: String,
-    icon: Int,
+    @DrawableRes icon: Int,
     granted: Boolean,
     actionLabel: String,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = ReclaimColors.Sage.Deep,
-    background: Color = ReclaimColors.Sage.Soft,
 ) {
-    SoftCard(modifier = modifier) {
+    PaperPanel(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBubble(icon = icon, tint = tint, background = background)
+            IconBubble(icon = icon)
             Spacer(Modifier.width(Space.md))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -53,7 +51,7 @@ fun PermissionCard(
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = ReclaimColors.InkSecondary,
+                    color = ReclaimColors.Muted,
                 )
             }
             Spacer(Modifier.width(Space.sm))
@@ -74,14 +72,9 @@ fun StatusPill(
     active: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val container = if (active) ReclaimColors.Sage.Soft else ReclaimColors.CanvasRaised
-    val content = if (active) ReclaimColors.Sage.Deep else ReclaimColors.InkSecondary
-    val dot = if (active) ReclaimColors.Sage.Deep else ReclaimColors.InkTertiary
-
     Row(
         modifier = modifier
-            .clip(CircleShape)
-            .background(container)
+            .border(1.2.dp, ReclaimColors.Ink, CircleShape)
             .padding(horizontal = 10.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -89,13 +82,15 @@ fun StatusPill(
         Box(
             modifier = Modifier
                 .size(6.dp)
-                .clip(CircleShape)
-                .background(dot),
+                .background(
+                    if (active) ReclaimColors.Ink else ReclaimColors.Placeholder,
+                    CircleShape,
+                ),
         )
         Text(
             text = if (active) "On" else "Off",
             style = MaterialTheme.typography.labelSmall,
-            color = content,
+            color = ReclaimColors.Ink,
         )
     }
 }

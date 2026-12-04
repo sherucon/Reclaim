@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="canvas">#F6F4EF</color>
-    <color name="sage_deep">#4E7A5A</color>
+    <color name="canvas">#ECECF0</color>
+    <color name="brand_ink">#1F1F1F</color>
+    <color name="brand_paper">#F7F7F9</color>
 </resources>

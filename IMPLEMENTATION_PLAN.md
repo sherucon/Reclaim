@@ -6,6 +6,9 @@ Working directory: `/Users/sher/Development/reclaim`.
 Reference target: SocialLite 3.0.1 (`com.sociallite.android`) pulled from the connected Redmi device.
 Visual north star: the attached soft, warm, iOS-like reference (off-white canvas, floating cards, pastel charts, 3D character). We copy the mood, not the assets or brand.
 
+> **Superseded in December 2026:** the visual north star, D13 typography, and the Phase 2 component list were replaced by `DESIGN.md`.
+> The product scope, phases, and non-visual decisions in this plan still stand.
+
 ## 0. Changes from v2
 
 ### 0.1 Monetization

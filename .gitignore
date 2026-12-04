@@ -25,3 +25,7 @@ apks/
 # Python tooling
 __pycache__/
 *.pyc
+
+# Impeccable local state
+.impeccable/config.local.json
+.impeccable/hook.cache.json

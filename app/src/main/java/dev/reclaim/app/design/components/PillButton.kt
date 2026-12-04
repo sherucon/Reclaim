@@ -1,5 +1,6 @@
 package dev.reclaim.app.design.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -16,6 +17,10 @@ import dev.reclaim.app.design.ReclaimColors
 
 enum class PillStyle { Primary, Secondary }
 
+/**
+ * The only action shape: a full capsule. Primary fills with ink, secondary is
+ * paper with a drawn edge.
+ */
 @Composable
 fun PillButton(
     text: String,
@@ -23,32 +28,22 @@ fun PillButton(
     modifier: Modifier = Modifier,
     style: PillStyle = PillStyle.Primary,
     enabled: Boolean = true,
-    compact: Boolean = false,
 ) {
-    val container =
-        when (style) {
-            PillStyle.Primary -> ReclaimColors.Ink
-            PillStyle.Secondary -> ReclaimColors.CanvasRaised
-        }
-    val content =
-        when (style) {
-            PillStyle.Primary -> ReclaimColors.Surface
-            PillStyle.Secondary -> ReclaimColors.Ink
-        }
+    val filled = style == PillStyle.Primary
 
     Surface(
         onClick = onClick,
-        modifier = modifier.height(if (compact) 44.dp else 54.dp),
+        modifier = modifier.height(56.dp),
         enabled = enabled,
         shape = CircleShape,
-        color = container,
-        contentColor = content,
+        color = if (filled) ReclaimColors.Ink else ReclaimColors.Paper,
+        contentColor = if (filled) ReclaimColors.Paper else ReclaimColors.Ink,
+        border = if (filled) null else BorderStroke(1.2.dp, ReclaimColors.Ink),
     ) {
         Box(
-            modifier =
-                Modifier
-                    .fillMaxHeight()
-                    .padding(horizontal = if (compact) 20.dp else 24.dp),
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(horizontal = 24.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(

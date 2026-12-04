@@ -7,22 +7,23 @@ import androidx.compose.runtime.Composable
 private val ReclaimColorScheme =
     lightColorScheme(
         primary = ReclaimColors.Ink,
-        onPrimary = ReclaimColors.Surface,
-        secondary = ReclaimColors.Sage.Deep,
-        onSecondary = ReclaimColors.Surface,
-        background = ReclaimColors.Canvas,
+        onPrimary = ReclaimColors.Paper,
+        secondary = ReclaimColors.Ink,
+        onSecondary = ReclaimColors.Paper,
+        background = ReclaimColors.Desk,
         onBackground = ReclaimColors.Ink,
-        surface = ReclaimColors.Surface,
+        surface = ReclaimColors.Paper,
         onSurface = ReclaimColors.Ink,
-        surfaceVariant = ReclaimColors.CanvasRaised,
-        onSurfaceVariant = ReclaimColors.InkSecondary,
-        outline = ReclaimColors.Hairline,
-        error = ReclaimColors.Blush.Deep,
-        onError = ReclaimColors.Surface,
+        surfaceVariant = ReclaimColors.Paper,
+        onSurfaceVariant = ReclaimColors.Muted,
+        outline = ReclaimColors.Ink,
+        error = ReclaimColors.Ink,
+        onError = ReclaimColors.Paper,
     )
 
 /**
- * v1 is light only. The warm charcoal theme lands in v1.1.
+ * v1 is light only, and the daily app is flat: paper on a cool desk, separated
+ * by drawn ink edges rather than elevation.
  */
 @Composable
 fun ReclaimTheme(content: @Composable () -> Unit) {

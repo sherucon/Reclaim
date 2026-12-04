@@ -9,15 +9,9 @@ object Space {
     val lg = 16.dp
     val xl = 20.dp
     val xxl = 24.dp
-    val section = 32.dp
-    val huge = 40.dp
+    val section = 28.dp
 
     val screenHorizontal = 20.dp
-    val cardPadding = 20.dp
-    val cardGap = 16.dp
-}
-
-object Elevation {
-    val card = 4.dp
-    val dock = 12.dp
+    val panelPadding = 20.dp
+    val cardGap = 12.dp
 }

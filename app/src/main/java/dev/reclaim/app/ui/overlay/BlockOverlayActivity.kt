@@ -9,7 +9,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +23,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,16 +35,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import dev.reclaim.app.MainActivity
+import dev.reclaim.app.R
 import dev.reclaim.app.design.ReclaimColors
 import dev.reclaim.app.design.ReclaimTheme
 import dev.reclaim.app.design.Space
+import dev.reclaim.app.design.components.PaperPanel
 import dev.reclaim.app.design.components.PillButton
 import dev.reclaim.app.design.components.PillStyle
-import dev.reclaim.app.design.components.SoftCard
+import dev.reclaim.app.design.icons.ReclaimIcon
+import dev.reclaim.app.design.icons.ReclaimIcons
 import dev.reclaim.app.domain.model.BlockReason
 
 class BlockOverlayActivity : ComponentActivity() {
@@ -49,7 +57,9 @@ class BlockOverlayActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            // The sunrise wash sits behind light status icons; the pale bottom
+            // keeps dark navigation icons.
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
 
@@ -116,7 +126,7 @@ data class BlockOverlayArgs(
 }
 
 @Composable
-private fun BlockOverlayScreen(
+internal fun BlockOverlayScreen(
     args: BlockOverlayArgs,
     onGoHome: () -> Unit,
     onOpenReclaim: () -> Unit,
@@ -126,55 +136,60 @@ private fun BlockOverlayScreen(
     val initial = remember(label) { label.take(1).uppercase() }
     val isDowntime = args.reason == BlockReason.DOWNTIME
 
-    val brush = if (isDowntime) {
-        Brush.verticalGradient(
-            listOf(ReclaimColors.Butter.Soft, ReclaimColors.Peach.Soft, ReclaimColors.Peach.Tint),
+    Box(modifier = Modifier.fillMaxSize()) {
+        // A block is a ceremonial moment, so it keeps the onboarding wash.
+        Image(
+            painter = painterResource(R.drawable.onboarding_orange),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
         )
-    } else {
-        Brush.verticalGradient(
-            listOf(ReclaimColors.Peach.Soft, ReclaimColors.Blush.Soft, ReclaimColors.Lilac.Tint),
-        )
-    }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(brush),
-    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.systemBars)
-                .padding(horizontal = 24.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
         ) {
             Box(
                 modifier = Modifier
-                    .size(112.dp)
+                    .size(96.dp)
                     .clip(CircleShape)
-                    .background(ReclaimColors.Surface.copy(alpha = 0.65f)),
+                    .background(ReclaimColors.Paper)
+                    .border(1.5.dp, ReclaimColors.Ink, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = if (isDowntime) "Quiet" else initial,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = ReclaimColors.InkSecondary,
-                )
+                if (isDowntime) {
+                    ReclaimIcon(
+                        icon = ReclaimIcons.Moon,
+                        contentDescription = null,
+                        modifier = Modifier.size(34.dp),
+                        tint = ReclaimColors.Ink,
+                    )
+                } else {
+                    Text(
+                        text = initial,
+                        style = MaterialTheme.typography.displayLarge,
+                        color = ReclaimColors.Ink,
+                    )
+                }
             }
 
             Spacer(Modifier.height(Space.section))
 
-            SoftCard(modifier = Modifier.fillMaxWidth()) {
+            PaperPanel(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = if (isDowntime) "Quiet hours" else "Blocked by Reclaim",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ReclaimColors.InkTertiary,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = ReclaimColors.Muted,
                 )
-                Spacer(Modifier.height(Space.sm))
+                Spacer(Modifier.height(Space.xs))
                 Text(
                     text = if (isDowntime) "$label is resting" else "$label is blocked",
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.displayLarge,
                     color = ReclaimColors.Ink,
                 )
                 Spacer(Modifier.height(Space.sm))
@@ -185,7 +200,7 @@ private fun BlockOverlayScreen(
                         "You asked Reclaim to keep this one out of reach."
                     },
                     style = MaterialTheme.typography.bodyLarge,
-                    color = ReclaimColors.InkSecondary,
+                    color = ReclaimColors.Muted,
                 )
                 Spacer(Modifier.height(Space.xxl))
                 PillButton(

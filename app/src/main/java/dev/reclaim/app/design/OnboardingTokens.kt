@@ -5,21 +5,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.reclaim.app.R
 
 /**
- * The onboarding surface has its own language: light type on the pink wash,
- * cream pills with a hard ink edge, and Inter instead of the app's PT Serif.
+ * The onboarding surface has its own language: light type on the orange wash,
+ * paper controls with a hard ink edge, and Inter throughout.
  */
 object OnboardingColors {
     val Ink = Color(0xFF1F1F1F)
     val Paper = Color(0xFFF7F7F9)
-    val Muted = Color(0xFF7A7A7A)
+    val Muted = Color(0xFF686868)
     val Placeholder = Color(0xFF919191)
 }
 
@@ -36,15 +33,9 @@ object OnboardingShapes {
 }
 
 private val OnWashShadow = Shadow(
-    color = Color.Black.copy(alpha = 0.30f),
-    offset = Offset(0f, 1.5f),
-    blurRadius = 12f,
-)
-
-private val InterFamily = FontFamily(
-    Font(R.font.inter_regular, FontWeight.W400),
-    Font(R.font.inter_medium, FontWeight.W500),
-    Font(R.font.inter_semibold, FontWeight.W600),
+    color = Color.Black.copy(alpha = 0.20f),
+    offset = Offset(0f, 1f),
+    blurRadius = 7f,
 )
 
 object OnboardingType {
