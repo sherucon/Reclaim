@@ -12,6 +12,7 @@ import dev.reclaim.app.design.ReclaimColors
 import dev.reclaim.app.design.ReclaimTheme
 import dev.reclaim.app.domain.model.AppSettings
 import dev.reclaim.app.domain.model.BlockReason
+import dev.reclaim.app.domain.model.DayCounts
 import dev.reclaim.app.domain.model.DowntimeSchedule
 import dev.reclaim.app.domain.model.Platform
 import dev.reclaim.app.domain.model.Sensitivity
@@ -47,8 +48,28 @@ class ScreenScreenshotTest {
             HomeScreen(
                 settings = AppSettings(
                     appBlockingEnabled = true,
+                    blockedPackages = listOf(
+                        Platform.INSTAGRAM,
+                        Platform.YOUTUBE,
+                        Platform.TIKTOK,
+                        Platform.REDDIT,
+                    ).flatMap { it.packages }.toSet(),
+                    downtime = DowntimeSchedule(enabled = true),
                     contentBlockingEnabled = true,
-                    blockedPackages = Platform.INSTAGRAM.packages.toSet(),
+                    contentPlatforms = setOf(
+                        Platform.INSTAGRAM.key,
+                        Platform.YOUTUBE.key,
+                        Platform.TIKTOK.key,
+                    ),
+                ),
+                weekCounts = listOf(
+                    DayCounts(appBlocks = 1, reelsBreaks = 2),
+                    DayCounts(appBlocks = 2, reelsBreaks = 3),
+                    DayCounts(appBlocks = 2, reelsBreaks = 4),
+                    DayCounts(appBlocks = 1, reelsBreaks = 3),
+                    DayCounts(appBlocks = 3, reelsBreaks = 4),
+                    DayCounts(appBlocks = 2, reelsBreaks = 1),
+                    DayCounts(appBlocks = 1, reelsBreaks = 2),
                 ),
                 onOpenSettings = {},
                 onUpdate = onUpdate,

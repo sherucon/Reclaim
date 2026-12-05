@@ -1,5 +1,6 @@
 package dev.reclaim.app.ui.nav
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -12,13 +13,17 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import dev.reclaim.app.AppContainer
 import dev.reclaim.app.analytics.AnalyticsEvents
 import dev.reclaim.app.design.ReclaimColors
@@ -26,12 +31,15 @@ import dev.reclaim.app.design.Space
 import dev.reclaim.app.design.components.DockItem
 import dev.reclaim.app.design.components.FloatingDock
 import dev.reclaim.app.domain.model.AppSettings
+import dev.reclaim.app.domain.model.DayCounts
 import dev.reclaim.app.ui.apps.AppsScreen
 import dev.reclaim.app.ui.home.HomeScreen
 import dev.reclaim.app.ui.reels.ReelsScreen
 import dev.reclaim.app.ui.settings.SettingsScreen
 import dev.reclaim.app.ui.webblock.WebBlockerScreen
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 /**
  * Four screens on a horizontal pager, so the page and the dock can both be
@@ -50,6 +58,28 @@ fun ReclaimApp(
         scope.launch { container.settingsRepository.update(transform) }
     }
 
+    val today = LocalDate.now().toEpochDay()
+    val weekCounts by produceState(
+        initialValue = emptyList<DayCounts>(),
+        key1 = today,
+    ) {
+        container.counterRepository.observe(today).collectLatest { value = it }
+    }
+
+    val view = LocalView.current
+    val activity = LocalActivity.current
+    val onWash = !showSettings && destinations[pagerState.currentPage] == ReclaimDestination.HOME
+    DisposableEffect(activity, view, onWash) {
+        val controller = activity?.let { WindowCompat.getInsetsController(it.window, view) }
+        val previous = controller?.isAppearanceLightStatusBars
+        controller?.isAppearanceLightStatusBars = !onWash
+        onDispose {
+            if (controller != null && previous != null) {
+                controller.isAppearanceLightStatusBars = previous
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -66,6 +96,7 @@ fun ReclaimApp(
             when (destinations[page]) {
                 ReclaimDestination.HOME -> HomeScreen(
                     settings = settings,
+                    weekCounts = weekCounts,
                     onOpenSettings = { showSettings = true },
                     onUpdate = onUpdate,
                     onFeatureToggled = { feature, enabled ->

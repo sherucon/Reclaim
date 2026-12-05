@@ -11,12 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.reclaim.app.design.ReclaimColors
 import dev.reclaim.app.design.icons.ReclaimIcon
 
 /**
  * A drawn paper circle with an ink edge. 48 dp, so it stays a valid target.
+ * A screen on its own wash can fill it with ink and drop the edge.
  */
 @Composable
 fun CircleIconButton(
@@ -24,21 +26,29 @@ fun CircleIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    containerColor: Color = ReclaimColors.Paper,
+    contentColor: Color = ReclaimColors.Ink,
+    outlineColor: Color? = ReclaimColors.Ink,
 ) {
     Box(
         modifier = modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(ReclaimColors.Paper)
-            .border(1.2.dp, ReclaimColors.Ink, CircleShape)
-            .clickable(onClick = onClick),
+            .background(containerColor)
+            .then(
+                if (outlineColor != null) {
+                    Modifier.border(1.2.dp, outlineColor, CircleShape)
+                } else {
+                    Modifier
+                },
+            ).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         ReclaimIcon(
             icon = icon,
             contentDescription = contentDescription,
             modifier = Modifier.size(18.dp),
-            tint = ReclaimColors.Ink,
+            tint = contentColor,
         )
     }
 }

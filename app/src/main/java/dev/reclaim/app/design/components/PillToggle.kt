@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -24,7 +25,8 @@ import dev.reclaim.app.design.ReclaimColors
 
 /**
  * Paper capsule with a drawn ink edge. On is an ink field with a paper thumb,
- * off is paper with an ink thumb: two materials, no tint and no shadow. The
+ * off is paper with an ink thumb: two materials, no tint and no shadow. A screen
+ * may pass an accent instead, which fills the track and drops the edge. The
  * 48dp target is larger than the 32dp track, so the row stays comfortable.
  */
 @Composable
@@ -34,14 +36,20 @@ fun PillToggle(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     contentDescription: String? = null,
+    accentColor: Color? = null,
 ) {
     val trackColor by animateColorAsState(
-        targetValue = if (checked) ReclaimColors.Ink else ReclaimColors.Paper,
+        targetValue = when {
+            checked && accentColor != null -> accentColor
+            checked -> ReclaimColors.Ink
+            accentColor != null -> ReclaimColors.ToggleOff
+            else -> ReclaimColors.Paper
+        },
         animationSpec = tween(durationMillis = 160),
         label = "toggleTrack",
     )
     val thumbColor by animateColorAsState(
-        targetValue = if (checked) ReclaimColors.Paper else ReclaimColors.Ink,
+        targetValue = if (checked || accentColor != null) ReclaimColors.Paper else ReclaimColors.Ink,
         animationSpec = tween(durationMillis = 160),
         label = "toggleThumb",
     )
@@ -68,7 +76,15 @@ fun PillToggle(
                 .size(width = 52.dp, height = 32.dp)
                 .clip(CircleShape)
                 .background(trackColor)
-                .border(1.2.dp, ReclaimColors.Ink, CircleShape),
+                .then(
+                    // An accent fills the on state, so only the off track needs an
+                    // ink edge to stay a visible control on paper.
+                    if (accentColor == null || !checked) {
+                        Modifier.border(1.2.dp, ReclaimColors.Ink, CircleShape)
+                    } else {
+                        Modifier
+                    },
+                ),
             contentAlignment = Alignment.CenterStart,
         ) {
             Box(

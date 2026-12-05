@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -21,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import dev.reclaim.app.design.ReclaimColors
 
 /**
- * Ink bars on paper. The current day is full ink, the rest step back.
+ * Bars on paper. The current day is highlighted, the rest step back.
  */
 @Composable
 fun MiniBarChart(
@@ -30,6 +31,8 @@ fun MiniBarChart(
     highlightIndex: Int? = null,
     height: Dp = 56.dp,
     barWidth: Dp = 10.dp,
+    barColor: Color = ReclaimColors.Ink.copy(alpha = 0.22f),
+    highlightColor: Color = ReclaimColors.Ink,
     contentDescription: String? = null,
 ) {
     val maxValue = (values.maxOrNull() ?: 0).coerceAtLeast(1)
@@ -55,7 +58,7 @@ fun MiniBarChart(
                     .width(barWidth)
                     .height(barHeight)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(ReclaimColors.Ink.copy(alpha = if (filled) 1f else 0.22f)),
+                    .background(if (filled) highlightColor else barColor),
             )
         }
     }
