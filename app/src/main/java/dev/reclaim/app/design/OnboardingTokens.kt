@@ -1,9 +1,7 @@
 package dev.reclaim.app.design
 
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -11,7 +9,7 @@ import androidx.compose.ui.unit.sp
 
 /**
  * The onboarding surface has its own language: light type on the orange wash,
- * paper controls with a hard ink edge, and Inter throughout.
+ * soft paper controls, and Inter throughout.
  */
 object OnboardingColors {
     val Ink = Color(0xFF1F1F1F)
@@ -29,14 +27,7 @@ object OnboardingSpace {
 object OnboardingShapes {
     val Card = RoundedCornerShape(33.dp)
     val Checkbox = RoundedCornerShape(6.67.dp)
-    val ActionBorder = 1.2.dp
 }
-
-private val OnWashShadow = Shadow(
-    color = Color.Black.copy(alpha = 0.20f),
-    offset = Offset(0f, 1f),
-    blurRadius = 7f,
-)
 
 object OnboardingType {
     val Wordmark = TextStyle(
@@ -44,21 +35,18 @@ object OnboardingType {
         fontWeight = FontWeight.W600,
         fontSize = 42.7.sp,
         lineHeight = 50.sp,
-        shadow = OnWashShadow,
     )
     val Title = TextStyle(
         fontFamily = InterFamily,
         fontWeight = FontWeight.W500,
         fontSize = 32.sp,
         lineHeight = 39.sp,
-        shadow = OnWashShadow,
     )
     val Body = TextStyle(
         fontFamily = InterFamily,
         fontWeight = FontWeight.W400,
         fontSize = 16.sp,
         lineHeight = 19.5.sp,
-        shadow = OnWashShadow,
     )
     val Caption = TextStyle(
         fontFamily = InterFamily,

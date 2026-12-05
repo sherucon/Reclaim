@@ -34,7 +34,7 @@ import dev.reclaim.app.domain.onboarding.Struggle
 @Composable
 internal fun WelcomeStep() {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = OnboardingSpace.Text)) {
-        OnboardingWordmark()
+        OnboardingWordmarkSlot()
         Spacer(Modifier.height(94.dp))
         Text(
             text = "Let’s make your\nphone feel lighter",
@@ -89,12 +89,13 @@ internal fun AppsStep(
                     .padding(top = 20.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(OnboardingSpace.CardGap),
             ) {
-                Platform.entries.forEach { platform ->
+                Platform.entries.forEachIndexed { index, platform ->
                     OnboardingChoice(
                         title = platform.displayName,
                         selected = platform.key in selected,
                         onClick = { onToggle(platform) },
                         leading = { OnboardingPlatformMark(platform = platform) },
+                        shadowed = index == Platform.entries.lastIndex,
                     )
                 }
             }
@@ -113,12 +114,13 @@ internal fun StruggleStep(
             helper = "This shapes what Reclaim sets up first",
         )
         Choices {
-            Struggle.entries.forEach { struggle ->
+            Struggle.entries.forEachIndexed { index, struggle ->
                 OnboardingChoice(
                     title = struggle.title,
                     selected = struggle in selected,
                     onClick = { onToggle(struggle) },
                     leading = { OnboardingGlyph(icon = struggleIcon(struggle)) },
+                    shadowed = index == Struggle.entries.lastIndex,
                 )
             }
         }
@@ -136,21 +138,20 @@ internal fun DowntimeStep(
             helper = "Reclaim can step in when you would rather be\noffline.",
         )
         Choices {
-            DowntimeChoice.entries.forEach { choice ->
+            DowntimeChoice.entries.forEachIndexed { index, choice ->
                 OnboardingChoice(
                     title = downtimeTitle(choice),
                     detail = downtimeDetail(choice),
                     selected = choice == selected,
                     onClick = { onSelect(choice) },
                     leading = {
-                        OnboardingGlyph(
-                            icon = if (choice == DowntimeChoice.OFF) {
-                                ReclaimIcons.Settings
-                            } else {
-                                ReclaimIcons.Moon
-                            },
-                        )
+                        when (choice) {
+                            DowntimeChoice.EVENINGS -> OnboardingSunsetGlyph()
+                            DowntimeChoice.LATE_NIGHT -> OnboardingGlyph(icon = ReclaimIcons.Moon)
+                            DowntimeChoice.OFF -> OnboardingGlyph(icon = ReclaimIcons.Settings)
+                        }
                     },
+                    shadowed = index == DowntimeChoice.entries.lastIndex,
                 )
             }
         }
@@ -168,13 +169,14 @@ internal fun SensitivityStep(
             helper = "Gentle gives you more room. Strict steps in sooner.",
         )
         Choices {
-            Sensitivity.entries.forEach { sensitivity ->
+            Sensitivity.entries.forEachIndexed { index, sensitivity ->
                 OnboardingChoice(
                     title = sensitivityTitle(sensitivity),
                     detail = sensitivityDetail(sensitivity),
                     selected = sensitivity == selected,
                     onClick = { onSelect(sensitivity) },
-                    leading = { OnboardingGlyph(icon = ReclaimIcons.Reels) },
+                    leading = { OnboardingGlyph(icon = sensitivityIcon(sensitivity)) },
+                    shadowed = index == Sensitivity.entries.lastIndex,
                 )
             }
         }
@@ -218,13 +220,14 @@ internal fun WebSetupStep(
             helper = "Reclaim can block these sites in every browser\non the phone.",
         )
         Choices {
-            DomainCategory.entries.forEach { category ->
+            DomainCategory.entries.forEachIndexed { index, category ->
                 OnboardingChoice(
                     title = category.displayName,
                     detail = categoryDetail(category),
                     selected = category in selected,
                     onClick = { onToggle(category) },
                     leading = { OnboardingGlyph(icon = categoryIcon(category)) },
+                    shadowed = index == DomainCategory.entries.lastIndex,
                 )
             }
         }
@@ -247,6 +250,7 @@ internal fun AnalyticsStep(
                 selected = enabled,
                 onClick = { onEnabledChange(!enabled) },
                 leading = { OnboardingGlyph(icon = ReclaimIcons.Info) },
+                shadowed = true,
             )
         }
     }
@@ -323,6 +327,13 @@ private fun downtimeDetail(choice: DowntimeChoice): String =
         DowntimeChoice.EVENINGS -> "22:00 to 07:00, every day"
         DowntimeChoice.LATE_NIGHT -> "23:00 to 06:00, every day"
         DowntimeChoice.OFF -> "You can set a window later"
+    }
+
+private fun sensitivityIcon(sensitivity: Sensitivity): Int =
+    when (sensitivity) {
+        Sensitivity.RELAXED -> ReclaimIcons.Feather
+        Sensitivity.BALANCED -> ReclaimIcons.Scale
+        Sensitivity.STRICT -> ReclaimIcons.Lock
     }
 
 private fun sensitivityTitle(sensitivity: Sensitivity): String =

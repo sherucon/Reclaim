@@ -1,10 +1,9 @@
 package dev.reclaim.app.ui.onboarding
 
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,18 +28,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -57,6 +62,9 @@ import dev.reclaim.app.design.icons.ReclaimBrandIcons
 import dev.reclaim.app.design.icons.ReclaimIcon
 import dev.reclaim.app.design.icons.ReclaimIcons
 import dev.reclaim.app.domain.model.Platform
+
+private val SurfaceElevation = 8.dp
+private val SoftFill = OnboardingColors.Ink.copy(alpha = 0.08f)
 
 @Composable
 internal fun OnboardingBackdrop() {
@@ -125,6 +133,19 @@ internal fun OnboardingWordmark(modifier: Modifier = Modifier) {
         color = OnboardingColors.Paper,
         maxLines = 1,
         modifier = modifier,
+    )
+}
+
+/**
+ * Reserves the wordmark's line without drawing it. The visible wordmark lives
+ * in the scaffold so one instance can travel between the welcome and the header.
+ */
+@Composable
+internal fun OnboardingWordmarkSlot() {
+    OnboardingWordmark(
+        Modifier
+            .alpha(0f)
+            .clearAndSetSemantics {},
     )
 }
 
@@ -208,10 +229,12 @@ internal fun OnboardingChoice(
     leading: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     detail: String? = null,
+    shadowed: Boolean = false,
 ) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .shadow(if (shadowed) SurfaceElevation else 0.dp, CircleShape)
             .clip(CircleShape)
             .toggleable(
                 value = selected,
@@ -220,7 +243,6 @@ internal fun OnboardingChoice(
             ),
         shape = CircleShape,
         color = OnboardingColors.Paper,
-        border = BorderStroke(1.5.dp, OnboardingColors.Ink),
     ) {
         Row(
             modifier = Modifier
@@ -261,8 +283,7 @@ private fun OnboardingCheckbox(
         modifier = modifier
             .size(25.dp)
             .clip(shape)
-            .background(OnboardingColors.Paper)
-            .border(1.5.dp, OnboardingColors.Ink, shape),
+            .background(if (checked) OnboardingColors.Ink else SoftFill),
         contentAlignment = Alignment.Center,
     ) {
         if (checked) {
@@ -270,7 +291,7 @@ private fun OnboardingCheckbox(
                 icon = ReclaimIcons.Check,
                 contentDescription = null,
                 size = 16.dp,
-                tint = OnboardingColors.Ink,
+                tint = OnboardingColors.Paper,
             )
         }
     }
@@ -322,6 +343,54 @@ internal fun OnboardingGlyph(
 }
 
 @Composable
+internal fun OnboardingSunsetGlyph(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(25.dp)) {
+        val width = size.width
+        val stroke = width * 0.10f
+        val horizon = width * 0.68f
+        val radius = width * 0.23f
+        val centerX = width / 2f
+
+        drawLine(
+            color = OnboardingColors.Ink,
+            start = Offset(centerX, width * 0.08f),
+            end = Offset(centerX, width * 0.20f),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = OnboardingColors.Ink,
+            start = Offset(width * 0.18f, width * 0.20f),
+            end = Offset(width * 0.27f, width * 0.29f),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = OnboardingColors.Ink,
+            start = Offset(width * 0.82f, width * 0.20f),
+            end = Offset(width * 0.73f, width * 0.29f),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+        drawArc(
+            color = OnboardingColors.Ink,
+            startAngle = 180f,
+            sweepAngle = 180f,
+            useCenter = true,
+            topLeft = Offset(centerX - radius, horizon - radius),
+            size = Size(radius * 2f, radius * 2f),
+        )
+        drawLine(
+            color = OnboardingColors.Ink,
+            start = Offset(width * 0.08f, horizon),
+            end = Offset(width * 0.92f, horizon),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
 internal fun OnboardingTextField(
     value: String,
     onValueChange: (String) -> Unit,
@@ -331,7 +400,7 @@ internal fun OnboardingTextField(
         modifier = modifier.fillMaxWidth().height(66.67.dp),
         shape = CircleShape,
         color = OnboardingColors.Paper,
-        border = BorderStroke(OnboardingShapes.ActionBorder, OnboardingColors.Ink),
+        shadowElevation = SurfaceElevation,
     ) {
         BasicTextField(
             value = value,
@@ -376,7 +445,7 @@ internal fun OnboardingPermissionCard(
         modifier = modifier.fillMaxWidth().heightIn(min = 180.dp),
         shape = OnboardingShapes.Card,
         color = OnboardingColors.Paper,
-        border = BorderStroke(1.5.dp, OnboardingColors.Ink),
+        shadowElevation = SurfaceElevation,
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(
@@ -409,8 +478,7 @@ internal fun OnboardingPermissionCard(
                 onClick = onAction,
                 modifier = Modifier.fillMaxWidth().height(66.67.dp),
                 shape = CircleShape,
-                color = OnboardingColors.Paper,
-                border = BorderStroke(OnboardingShapes.ActionBorder, OnboardingColors.Ink),
+                color = SoftFill,
             ) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
@@ -435,8 +503,7 @@ private fun OnboardingStatusPill(
             .widthIn(min = 52.dp)
             .heightIn(min = 24.67.dp)
             .clip(CircleShape)
-            .background(OnboardingColors.Paper)
-            .border(1.5.dp, OnboardingColors.Ink, CircleShape)
+            .background(SoftFill)
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -465,9 +532,12 @@ internal fun OnboardingSummaryCard(
         modifier = modifier.fillMaxWidth().heightIn(min = 66.67.dp),
         shape = OnboardingShapes.Card,
         color = OnboardingColors.Paper,
-        border = BorderStroke(1.5.dp, OnboardingColors.Ink),
+        shadowElevation = SurfaceElevation,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp)) {
+        Column(
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
             lines.forEachIndexed { index, line ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ReclaimIcon(

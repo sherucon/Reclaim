@@ -1,6 +1,8 @@
 package dev.reclaim.app.ui.onboarding
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,6 +47,7 @@ import dev.reclaim.app.design.OnboardingSpace
 import dev.reclaim.app.domain.model.AppSettings
 import dev.reclaim.app.domain.onboarding.OnboardingPlan
 import dev.reclaim.app.domain.onboarding.OnboardingStep
+import kotlin.math.roundToInt
 
 private data class Grants(
     val app: Boolean,
@@ -100,7 +104,7 @@ fun OnboardingFlow(
     }
 
     OnboardingScaffold(
-        showNav = state.step != OnboardingStep.WELCOME,
+        wordmarkInHeader = state.step != OnboardingStep.WELCOME,
         canGoBack = state.canGoBack,
         onBack = {
             direction = -1
@@ -132,7 +136,9 @@ fun OnboardingFlow(
             label = "onboardingStep",
             modifier = Modifier.fillMaxSize(),
         ) { step ->
-            val topPadding = if (step == OnboardingStep.WELCOME) 178.dp else 117.33.dp
+            // The nav row is always reserved, so the welcome needs 117dp of
+            // content padding to keep its wordmark at the designed 178dp.
+            val topPadding = if (step == OnboardingStep.WELCOME) 117.dp else 117.33.dp
             when (step) {
                 OnboardingStep.WELCOME -> StepScroll(topPadding) { WelcomeStep() }
 
@@ -254,7 +260,7 @@ private fun StepScroll(
 
 @Composable
 private fun OnboardingScaffold(
-    showNav: Boolean,
+    wordmarkInHeader: Boolean,
     canGoBack: Boolean,
     onBack: () -> Unit,
     primaryLabel: String,
@@ -270,20 +276,18 @@ private fun OnboardingScaffold(
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.systemBars),
         ) {
-            if (showNav) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = OnboardingSpace.Text, end = OnboardingSpace.Text, top = 9.33.dp)
-                        .heightIn(min = 50.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (canGoBack) {
-                        OnboardingBackButton(onClick = onBack)
-                    }
-                    Spacer(Modifier.weight(1f))
-                    OnboardingWordmark()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = OnboardingSpace.Text, end = OnboardingSpace.Text, top = 9.33.dp)
+                    .heightIn(min = 50.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (canGoBack) {
+                    OnboardingBackButton(onClick = onBack)
                 }
+                Spacer(Modifier.weight(1f))
+                OnboardingWordmarkSlot()
             }
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -298,6 +302,58 @@ private fun OnboardingScaffold(
                 OnboardingPrimaryButton(text = primaryLabel, onClick = onPrimary)
             }
             Spacer(Modifier.height(10.dp))
+        }
+
+        OnboardingWordmarkLayer(
+            inHeader = wordmarkInHeader,
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.systemBars),
+        )
+    }
+}
+
+/**
+ * One wordmark for the whole flow. The welcome lays it out at 178dp; the header
+ * lays it out at the end of the nav row. This draws a single instance and slides
+ * it between the two slots, so the name never disappears and reappears.
+ */
+@Composable
+private fun OnboardingWordmarkLayer(
+    inHeader: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val travel by animateFloatAsState(
+        targetValue = if (inHeader) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = 320,
+            // Leads the incoming step so the mark clears the question area first.
+            easing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f),
+        ),
+        label = "onboardingWordmark",
+    )
+
+    Layout(
+        content = { OnboardingWordmark() },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val wordmark = measurables.single().measure(
+            constraints.copy(minWidth = 0, minHeight = 0),
+        )
+        val startX = OnboardingSpace.Text.roundToPx()
+        val endX = (constraints.maxWidth - wordmark.width - startX).coerceAtLeast(startX)
+        val rowTop = 9.33.dp.roundToPx()
+        val rowContentHeight = maxOf(50.dp.roundToPx(), wordmark.height)
+        // The welcome content sits below the always-present row at 117dp.
+        val startY = rowTop + rowContentHeight + 117.dp.roundToPx()
+        // Matches the header slot: centered in its 50dp minimum, top-aligned once taller.
+        val endY = rowTop + (rowContentHeight - wordmark.height) / 2
+
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            wordmark.place(
+                x = (startX + (endX - startX) * travel).roundToInt(),
+                y = (startY + (endY - startY) * travel).roundToInt(),
+            )
         }
     }
 }

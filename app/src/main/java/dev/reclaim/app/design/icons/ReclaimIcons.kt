@@ -41,6 +41,9 @@ object ReclaimIcons {
     val ShieldAlert = 0xf071 // triangle-exclamation
     val Moon = 0xf186 // moon
     val Sun = 0xf185 // sun
+    val Feather = 0xf52d // feather
+    val Scale = 0xf24e // scale-balanced
+    val Lock = 0xf023 // lock
     val Clock = 0xf017 // clock
     val Bell = 0xf0f3 // bell
     val Plus = 0x002b // plus
